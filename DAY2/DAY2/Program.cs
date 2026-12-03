@@ -4,8 +4,11 @@ string WAYPOINT = "roygbv";
 Color current_position = Color.Red;
 int suma = 0;
 
-string[] lineas = File.ReadAllLines("Entry.txt");
+string[] lineas = File.ReadAllLines("Files/Entry.txt");
 string linea = lineas[0];
+
+linea = Golden_Star.run(linea);
+
 foreach (char c in linea)
 {
     Color color = ColorHelper.LetraAColor(c);
@@ -15,16 +18,7 @@ foreach (char c in linea)
     }
     else
     {
-        int diff = (int)color - (int)current_position;
-        if (diff < 0)
-        {
-            int final = (int)Color.Purple - (int)current_position;
-            suma += final + (int)color + 1;
-        }
-        else
-        {
-            suma += diff;
-        }
+        suma += ColorHelper.Distancia(current_position, color);
         current_position = color;
     }
 }

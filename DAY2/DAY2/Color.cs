@@ -22,5 +22,18 @@
             'v' => Color.Purple,
             _ => throw new ArgumentException($"Letra desconocida: {letra}")
         };
+
+        public static int Distancia(Color a, Color b)
+        {
+            int diff = (int)b - (int)a;
+            if (diff < 0)
+            {
+                return (int)Color.Purple - (int)a + (int)b + 1;
+            }
+            else
+            {
+                return diff;
+            }
+        }
     }
 }
