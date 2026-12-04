@@ -1,20 +1,30 @@
 ﻿string[] lineas = File.ReadAllLines("Entry.txt");
 int suma = 0;
 
+bool hayAlmohadilla(int x, int y)
+{
+    return y >= 0 && y < lineas.Length && x >= 0 && x < lineas[y].Length && lineas[y][x] == '#';
+}
+
 int isSquare(int x, int y)
 {
     int n_cuadrado = 0;
-    
-    for (int j = x+1; j < (lineas[y].Length); j++)
+
+    for (int fila = y; fila < lineas.Length; fila++)
     {
-        int lado_cuadrado = j - x;
-        if (lineas[y][j] == '#')
+        for (int j = x + 1; j < (lineas[fila].Length); j++)
         {
-            if (lado_cuadrado > 0 && y + lado_cuadrado < lineas.Length)
+            int dx = j - x;
+            int dy = fila - y;
+
+            if (lineas[fila][j] == '#')
             {
-                if (lineas[y + lado_cuadrado][x] == '#' && lineas[y + lado_cuadrado][j] == '#')
+                if (hayAlmohadilla(x - dy, y + dx) && hayAlmohadilla(j - dy, fila + dx))
                 {
-                    n_cuadrado++;
+                    if (lineas[y + dx][x - dy] == '#' && lineas[fila + dx][j - dy] == '#')
+                    {
+                        n_cuadrado++;
+                    }
                 }
             }
         }
