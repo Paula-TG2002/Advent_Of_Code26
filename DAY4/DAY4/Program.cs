@@ -1,4 +1,6 @@
-﻿string[] lines = File.ReadAllLines("Entry.txt");
+﻿using System.Text;
+
+string[] lines = File.ReadAllLines("Entry.txt");
 
 bool Funciona(string codigo, int k)
 {
@@ -34,9 +36,12 @@ int minK(string codigo)
     return codigo.Length;
 }  
 
-int suma = 0;
+StringBuilder sb = new StringBuilder();
+
 foreach (string line in lines)
 {
-    suma += minK(line);
-}  
+    sb.Append(line);
+}
+
+int suma = minK(sb.ToString());
 Console.WriteLine($"Suma: {suma}");
