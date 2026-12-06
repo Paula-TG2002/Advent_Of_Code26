@@ -3,53 +3,57 @@ string[] parts = lines[0].Split(' ').Select(p => p.TrimStart('[').TrimEnd(']')).
 
 long getValue(string op, long value)
 {
+    long tmp_value = value;
     switch (op.First())
     {
         case '*':
-            value *= long.Parse(op.TrimStart('*'));
+            tmp_value *= long.Parse(op.TrimStart('*'));
             break;
 
         case '/':
-            value /= long.Parse(op.TrimStart('/'));
+            tmp_value /= long.Parse(op.TrimStart('/'));
             break;
 
         case 'o':
-            value = long.Parse(Convert.ToString(value, 8));
+            tmp_value = long.Parse(Convert.ToString(tmp_value, 8));
             break;
 
         case 'b':
-            value /= 10;
+            tmp_value /= 10;
             break;
 
         default:
             if (op.Contains("->"))
             {
                 string[] parts = op.Split("->");
-                value = long.Parse(value.ToString().Replace(parts[0], parts[1]));
+                tmp_value = long.Parse(tmp_value.ToString().Replace(parts[0], parts[1]));
             }
             else
             {
-                value *= 10;
-                value += long.Parse(op);
+                tmp_value *= 10;
+                tmp_value += long.Parse(op);
             }
             break;
+    }
+
+    if (tmp_value.ToString().Length <= 4)
+    {
+        return tmp_value;
     }
     return value;
 }
 
 HashSet<long> alcanzados = new HashSet<long>();
 
-void explorar(long valor, int pulsaciones)
+void explorar(long valor)
 {
-    alcanzados.Add(valor);           
-    if (pulsaciones == 3) return;    
+    if (!alcanzados.Add(valor)) return;
 
     foreach (string boton in parts)
     {
-        long nuevoValor = getValue(boton, valor);
-        explorar(nuevoValor, pulsaciones + 1);
+        explorar(getValue(boton, valor));
     }
 }
 
-explorar(0, 0);
+explorar(0);
 Console.WriteLine(alcanzados.Sum());
