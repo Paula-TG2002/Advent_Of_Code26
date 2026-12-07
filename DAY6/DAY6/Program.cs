@@ -1,10 +1,13 @@
 ﻿using DAY6;
 using System.Text.RegularExpressions;
 
-string FILE = "Entry.txt";
+var test = new Config("Test.txt", (11, 20), (10, 22), (12, 20), 7);
+var entry = new Config("Entry.txt", (47, 30), (29, 59), (56, 35), 2026);
 
-string[] lines = File.ReadAllLines(FILE);
-string text = File.ReadAllText(FILE);
+Config cfg = entry;
+
+string[] lines = File.ReadAllLines(cfg.FILE);
+string text = File.ReadAllText(cfg.FILE);
 
 List<Node> nodes = new List<Node>();
 
@@ -50,17 +53,46 @@ foreach (Node node in nodes)
     }
 }
 
-HashSet<Node> quedan = new HashSet<Node>(nodes);
+int lado = (int)Math.Sqrt(nodes.Count) - 1;
+Node A = nodes.Find(n => n.connections.Count == 2);
+Node B = null;
 
-while (quedan.Count > 1)
+Dictionary<Node, int> distanciasA = Golden.distancias(A);
+foreach (var d in distanciasA)
 {
-    var nodosAEliminar = quedan.Where(n => n.connections.Count(v => quedan.Contains(v)) < 4).ToList();
-    foreach (var nodo in nodosAEliminar)
+    if (d.Value == lado && d.Key.connections.Count == 2)
     {
-        quedan.Remove(nodo);
+        B = d.Key;
+        break;
     }
-
-    Console.WriteLine($"Quedan: {quedan.Count}");
 }
 
-Console.WriteLine($"Nodo del medio: {quedan.First().ID}");
+Dictionary<Node, int> distanciasB = Golden.distancias(B);
+
+//Silver.getMiddleNode(nodes);
+
+var orientaciones = new (int a, int b, int c, int d)[]
+{
+    ( 1, 0, 0, 1), (-1, 0, 0, 1), ( 1, 0, 0,-1), (-1, 0, 0,-1),
+    ( 0, 1, 1, 0), ( 0,-1, 1, 0), ( 0, 1,-1, 0), ( 0,-1,-1, 0)
+};
+
+var p1 = Golden.getPosition(nodes.Find(n => n.ID == 1), distanciasA, distanciasB, lado);
+var p2 = Golden.getPosition(nodes.Find(n => n.ID == 2), distanciasA, distanciasB, lado);
+var p3 = Golden.getPosition(nodes.Find(n => n.ID == 3), distanciasA, distanciasB, lado);
+var pObj = Golden.getPosition(nodes.Find(n => n.ID == cfg.Objetivo), distanciasA, distanciasB, lado);
+
+foreach (var o in orientaciones)
+{
+    if (Golden.colocar(p2, o, p1, cfg.Real1) == cfg.Real2 && Golden.colocar(p3, o, p1, cfg.Real1) == cfg.Real3)
+    {
+        Console.WriteLine($"La luz cae en: {Golden.colocar(pObj, o, p1, cfg.Real1)}");
+        break;
+    }
+}
+
+record Config(string FILE,
+              (int x, int y) Real1,
+              (int x, int y) Real2,
+              (int x, int y) Real3,
+              int Objetivo);
